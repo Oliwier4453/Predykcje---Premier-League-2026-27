@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Predykcje — Premier League 2026/27</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=Archivo:wght@400;500;600;700&family=JetBrains+Mono:wght@600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0b0d12;
+    --panel:#12151d;
+    --panel-2:#171a24;
+    --panel-3:#1e2230;
+    --text:#eef0f4;
+    --text-dim:#8d93a3;
+    --gold:#e7b750;
+    --gold-soft:rgba(231,183,80,0.14);
+    --blue:#4f8ef2;
+    --orange:#ff8a3d;
+    --green:#3ecf8e;
+    --red:#e2596a;
+    --line: rgba(238,240,244,0.08);
+  }
+  body.theme-light{
+    --bg:#f4f4f7;
+    --panel:#ffffff;
+    --panel-2:#f8f8fb;
+    --panel-3:#eeeef4;
+    --text:#161822;
+    --text-dim:#6a6f7f;
+    --gold:#a9791c;
+    --gold-soft:rgba(169,121,28,0.10);
+    --blue:#2563c9;
+    --orange:#c96a1f;
+    --green:#178a5b;
+    --red:#c73c4c;
+    --line: rgba(22,24,34,0.09);
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background: var(--bg);
+    color:var(--text);
+    font-family:'Archivo', sans-serif;
+    min-height:100vh;
+    padding:0 0 90px;
+    transition:background .25s, color .25s;
+  }
+  .wrap{max-width:900px;margin:0 auto;padding:0 20px;}
+  .mono{font-family:'JetBrains Mono', monospace;}
+
+  .theme-toggle{
+    position:fixed; top:18px; right:18px; z-index:20;
+    width:40px;height:40px; border-radius:50%;
+    border:1px solid var(--line); background:var(--panel); color:var(--text);
+    display:flex;align-items:center;justify-content:center; cursor:pointer; font-size:16px;
+    box-shadow:0 4px 14px rgba(0,0,0,.25); transition:transform .2s, background .2s;
+  }
+  .theme-toggle:hover{transform:scale(1.06);}
+
+  /* ---------- HERO ---------- */
+  header.hero{
+    padding:66px 20px 42px;
+    text-align:center;
+    position:relative;
+  }
+  .hero::before{
+    content:"";
+    position:absolute; left:50%; top:0; transform:translateX(-50%);
+    width:520px; height:320px;
+    background: radial-gradient(ellipse at center, var(--gold-soft) 0%, transparent 70%);
+    pointer-events:none;
+  }
+  .hero-inner{max-width:640px;margin:0 auto; position:relative;}
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:8px;
+    font-family:'Barlow Condensed', sans-serif; font-weight:700; letter-spacing:.2em;
+    text-transform:uppercase; font-size:12px; color:var(--gold);
+    margin-bottom:16px;
+  }
+  .eyebrow::before, .eyebrow::after{ content:""; width:22px; height:1px; background:var(--gold); opacity:.5; }
+  h1{
+    font-family:'Barlow Condensed', sans-serif;
+    font-weight:800;
+    font-size: clamp(38px, 7.4vw, 60px);
+    line-height:1.0;
+    margin:0 0 14px;
+    letter-spacing:-0.01em;
+  }
+  h1 span{ color: var(--gold); }
+  .hero p{ color:var(--text-dim); font-size:16px; max-width:500px; margin:0 auto; line-height:1.6; }
+
+  .countdown{ display:flex; justify-content:center; gap:8px; margin:26px auto 0; }
+  .countdown .unit{ background:var(--panel); border:1px solid var(--line); border-radius:11px; padding:12px 17px; min-width:66px; text-align:center; }
+  .countdown .num{ font-family:'Barlow Condensed', sans-serif; font-weight:700; font-size:27px; color:var(--text); line-height:1; }
+  .countdown .lbl{ font-size:9.5px; text-transform:uppercase; letter-spacing:.1em; color:var(--text-dim); margin-top:4px; }
+  .kickoff-note{ font-size:12px; color:var(--text-dim); margin-top:10px; }
+
+  .legend{
+    display:flex; flex-wrap:wrap; gap:11px 20px; justify-content:center; margin-top:26px;
+    font-family:'Barlow Condensed', sans-serif; font-size:13.5px; letter-spacing:.02em;
+    text-transform:uppercase; color:var(--text-dim);
+  }
+  .legend span{display:inline-flex;align-items:center;gap:6px;}
+  .dot{width:8px;height:8px;border-radius:50%;display:inline-block;}
+
+  /* ---------- LAYOUT ---------- */
+  .section-label{
+    font-family:'Barlow Condensed', sans-serif; font-weight:700; text-transform:uppercase;
+    letter-spacing:.14em; font-size:13.5px; color:var(--text-dim); margin:0 0 16px;
+    display:flex; align-items:center; gap:10px;
+  }
+  .section-label:not(:first-child){ margin-top:48px; }
+  .section-label::after{ content:""; flex:1; height:1px; background:var(--line); }
+
+  /* ---------- TABLE ---------- */
+  #list{ list-style:none; margin:0;padding:0; display:flex; flex-direction:column; gap:6px; }
+  .row{
+    display:grid; grid-template-columns:38px 1fr auto; align-items:center; gap:14px;
+    padding:12px 16px; background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:11px;
+    transition:background .15s, transform .15s, border-color .15s, opacity .15s;
+    cursor:grab; position:relative;
+  }
+  .row:hover{ border-color:rgba(231,183,80,0.3); }
+  .row:active{cursor:grabbing;}
+  .row.dragging{opacity:.35;}
+  .row.drag-over{ border-color:var(--gold); }
+  .row::before{
+    content:""; position:absolute; left:0; top:8px; bottom:8px; width:3px; border-radius:3px;
+    background:var(--zone-color, transparent);
+  }
+  .rank{ font-family:'Barlow Condensed', sans-serif; font-weight:700; font-size:20px; color:var(--text-dim); text-align:center; }
+  .row[data-zone="champion"] .rank{color:var(--gold);}
+  .team{ display:flex; align-items:center; gap:13px; min-width:0; }
+
+  .crest{ width:36px;height:40px; flex-shrink:0; position:relative; }
+  .crest svg{width:100%;height:100%;display:block;}
+  .crest-code{
+    position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    font-family:'Barlow Condensed', sans-serif; font-weight:800; font-size:11px; letter-spacing:.02em;
+    color:#0b0d12; padding-bottom:4px;
+  }
+  .team-name{ font-weight:600; font-size:16.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .zone-tag{
+    font-family:'Barlow Condensed', sans-serif; font-size:11.5px; text-transform:uppercase; letter-spacing:.06em;
+    color:var(--zone-color, var(--text-dim)); display:none; flex-shrink:0;
+  }
+  @media(min-width:640px){ .zone-tag{display:inline;margin-left:2px;} }
+  .controls{ display:flex; gap:4px; }
+  .controls button{
+    width:28px;height:28px; border-radius:7px; border:1px solid var(--line); background:transparent;
+    color:var(--text-dim); cursor:pointer; font-size:13px; line-height:1;
+    display:flex;align-items:center;justify-content:center; transition:background .15s,color .15s,border-color .15s;
+  }
+  .controls button:hover{background:var(--panel-3);color:var(--text);border-color:var(--text-dim);}
+  .drag-handle{ display:none; }
+
+  /* ---------- PICKS GRID ---------- */
+  .extra-grid{ display:grid; grid-template-columns:1fr; gap:10px; }
+  @media(min-width:640px){ .extra-grid{ grid-template-columns:1fr 1fr; } }
+  .card{
+    background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px 18px;
+    display:grid; grid-template-columns: auto 1fr; align-items:center; gap:14px;
+    transition:border-color .15s;
+  }
+  .card:hover{border-color:rgba(231,183,80,0.3);}
+  .card .icon{
+    width:38px; height:38px; border-radius:10px; background:var(--gold-soft);
+    display:flex; align-items:center; justify-content:center; font-size:17px; flex-shrink:0;
+  }
+  .card .field{ min-width:0; }
+  .card label{
+    display:block; font-family:'Barlow Condensed', sans-serif; font-size:12px; text-transform:uppercase;
+    letter-spacing:.08em; color:var(--text-dim); margin-bottom:3px;
+  }
+  .card.auto .value{ font-family:'Archivo', sans-serif; font-weight:700; font-size:16px; color:var(--text);
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+
+  select{
+    width:100%; appearance:none; -webkit-appearance:none;
+    background: transparent url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="10" height="6"><path d="M0 0l5 6 5-6z" fill="%238d93a3"/></svg>') no-repeat right 2px center;
+    border:none; color:var(--text); font-family:'Archivo'; font-weight:600; font-size:15px;
+    padding:3px 18px 3px 0; cursor:pointer;
+  }
+  select:focus{ outline:none; color:var(--gold); }
+  select option{ background:var(--panel-2); color:var(--text); }
+
+  /* ---------- PLAYER SEARCH (combobox) ---------- */
+  .combo{ position:relative; }
+  .combo-input{
+    width:100%; background:transparent; border:none; border-bottom:1px solid var(--line);
+    color:var(--text); font-family:'Archivo'; font-weight:600; font-size:13.5px;
+    padding:3px 18px 3px 0; cursor:text;
+    background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="%238d93a3" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>');
+    background-repeat:no-repeat; background-position:right 2px center; background-size:13px;
+  }
+  .combo-input::placeholder{ color:var(--text-dim); font-weight:500; }
+  .combo-input:focus{ outline:none; color:var(--gold); }
+  .combo-results{
+    position:absolute; top:calc(100% + 6px); left:-4px; right:-4px;
+    background:var(--panel-2); border:1px solid var(--line); border-radius:10px;
+    max-height:230px; overflow-y:auto; z-index:40; display:none;
+    box-shadow:0 14px 30px rgba(0,0,0,0.45);
+  }
+  .combo-results.open{ display:block; }
+  .combo-result{
+    padding:9px 12px; font-size:13px; cursor:pointer;
+    display:flex; align-items:baseline; justify-content:space-between; gap:10px;
+    border-bottom:1px solid var(--line);
+  }
+  .combo-result:last-child{ border-bottom:none; }
+  .combo-result .pname{ color:var(--text); font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .combo-result .pclub{ color:var(--text-dim); font-size:11px; flex-shrink:0; }
+  .combo-result:hover, .combo-result.active{ background:var(--panel-3); }
+  .combo-result.active .pname{ color:var(--gold); }
+  .combo-empty{ padding:12px; font-size:12.5px; color:var(--text-dim); text-align:center; }
+
+  /* ---------- ACTIONS ---------- */
+  .actions{ display:flex; gap:10px; margin-top:34px; flex-wrap:wrap; }
+  .btn{
+    font-family:'Barlow Condensed', sans-serif; font-weight:700; text-transform:uppercase; letter-spacing:.05em;
+    font-size:15px; padding:13px 24px; border-radius:10px; border:1px solid var(--line); background:transparent;
+    color:var(--text); cursor:pointer; transition:background .15s,border-color .15s,transform .15s;
+  }
+  .btn.primary{ background:var(--gold); color:#161200; border-color:transparent; }
+  .btn.primary:hover{filter:brightness(1.08); transform:translateY(-1px);}
+  .btn:not(.primary):hover{border-color:var(--text-dim); transform:translateY(-1px);}
+  .status{ font-size:12.5px; color:var(--green); margin-top:12px; min-height:16px; }
+
+  footer{ text-align:center; margin-top:56px; color:var(--text-dim); font-size:12.5px; letter-spacing:.01em; line-height:1.6; }
+</style>
+</head>
+<body>
+
+<button class="theme-toggle" id="themeToggle" title="Zmień motyw">🌙</button>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="eyebrow">Sezon 2026 / 27</div>
+    <h1>Twoja <span>tabela</span><br>na nowy sezon</h1>
+    <p>Ułóż przewidywaną tabelę Premier League i wybierz dodatkowe typy — wszystko z gotowych list, bez wpisywania.</p>
+
+    <div class="countdown" id="countdown">
+      <div class="unit"><div class="num mono" id="cdDays">--</div><div class="lbl">dni</div></div>
+      <div class="unit"><div class="num mono" id="cdHours">--</div><div class="lbl">godz</div></div>
+      <div class="unit"><div class="num mono" id="cdMins">--</div><div class="lbl">min</div></div>
+      <div class="unit"><div class="num mono" id="cdSecs">--</div><div class="lbl">sek</div></div>
+    </div>
+    <div class="kickoff-note">do startu sezonu Premier League 2026/27 — 22 sierpnia 2026</div>
+
+    <div class="legend">
+      <span><i class="dot" style="background:var(--gold)"></i>Mistrz</span>
+      <span><i class="dot" style="background:var(--blue)"></i>Liga Mistrzów</span>
+      <span><i class="dot" style="background:var(--orange)"></i>Liga Europy</span>
+      <span><i class="dot" style="background:var(--green)"></i>Liga Konferencji</span>
+      <span><i class="dot" style="background:var(--red)"></i>Spadek</span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap" id="captureArea">
+
+  <div class="section-label">Przewidywana tabela</div>
+  <ul id="list"></ul>
+
+  <div class="section-label">Dodatkowe typy</div>
+  <div class="extra-grid">
+    <div class="card auto">
+      <div class="icon">🏆</div>
+      <div class="field"><label>Mistrz Anglii</label><div class="value" id="autoChampion">—</div></div>
+    </div>
+    <div class="card auto">
+      <div class="icon">⬇️</div>
+      <div class="field"><label>Spadkowicze</label><div class="value" id="autoRelegation">—</div></div>
+    </div>
+    <div class="card">
+      <div class="icon">⚽</div>
+      <div class="field"><label>Król strzelców</label>
+        <div class="combo" data-field="topScorer">
+          <input type="text" class="combo-input" placeholder="Szukaj zawodnika…" autocomplete="off">
+          <div class="combo-results"></div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="icon">🎯</div>
+      <div class="field"><label>Król asyst</label>
+        <div class="combo" data-field="topAssist">
+          <input type="text" class="combo-input" placeholder="Szukaj zawodnika…" autocomplete="off">
+          <div class="combo-results"></div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="icon">🧤</div>
+      <div class="field"><label>Złota Rękawica</label><select id="topKeeper"></select></div>
+    </div>
+    <div class="card">
+      <div class="icon">👑</div>
+      <div class="field"><label>Piłkarz sezonu</label>
+        <div class="combo" data-field="playerOfSeason">
+          <input type="text" class="combo-input" placeholder="Szukaj zawodnika…" autocomplete="off">
+          <div class="combo-results"></div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="icon">🌱</div>
+      <div class="field"><label>Młody piłkarz sezonu</label>
+        <div class="combo" data-field="youngPlayerOfSeason">
+          <input type="text" class="combo-input" placeholder="Szukaj zawodnika…" autocomplete="off">
+          <div class="combo-results"></div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="icon">📋</div>
+      <div class="field"><label>Trener sezonu</label><select id="managerOfSeason"></select></div>
+    </div>
+    <div class="card">
+      <div class="icon">🐴</div>
+      <div class="field"><label>Niespodzianka — klub</label><select id="surpriseClub"></select></div>
+    </div>
+    <div class="card">
+      <div class="icon">🌟</div>
+      <div class="field"><label>Niespodzianka — piłkarz</label>
+        <div class="combo" data-field="surprisePlayer">
+          <input type="text" class="combo-input" placeholder="Szukaj zawodnika…" autocomplete="off">
+          <div class="combo-results"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="btn primary" id="saveBtn">Zapisz predykcję</button>
+    <button class="btn" id="exportBtn">Eksportuj jako obrazek</button>
+    <button class="btn" id="shuffleBtn">Losowa kolejność</button>
+    <button class="btn" id="resetBtn">Reset</button>
+  </div>
+  <div class="status" id="status"></div>
+
+  <footer>Skład ligi i zawodnicy orientacyjnie na start sezonu 2026/27 — lista obejmuje także młode talenty i może się zmienić w okienku transferowym · zapisywane w Twoim koncie Claude</footer>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════════════════
+// TU WKLEJ LINKI DO HERBÓW, jeśli chcesz zastąpić rysowane tarcze prawdziwymi logo.
+// Wystarczy wkleić adres URL obrazka między cudzysłowy, np.:
+// "Arsenal": "https://przyklad.pl/arsenal.png",
+// Jeśli masz plik obok tego pliku (np. arsenal.png), wpisz PEŁNĄ nazwę z rozszerzeniem: "arsenal.png".
+// Jeśli zostawisz puste "", strona narysuje własną tarczę w barwach klubu.
+// ══════════════════════════════════════════════════════════════════
+const CLUB_LOGOS = {
+  "Arsenal": "Arsenal.png",
+  "Aston Villa": "Aston.png",
+  "Bournemouth": "Bournemouth.png",
+  "Brentford": "Brentford.png",
+  "Brighton & Hove Albion": "Brighton.png",
+  "Chelsea": "Chelsea.png",
+  "Crystal Palace": "Palace.png",
+  "Everton": "Everton.png",
+  "Fulham": "Fulham.png",
+  "Leeds United": "Leeds.png",
+  "Liverpool": "Liverpool.png",
+  "Manchester City": "City.png",
+  "Manchester United": "United.png",
+  "Newcastle United": "Newcastle.png",
+  "Nottingham Forest": "Forest.png",
+  "Sunderland": "Sunderland.png",
+  "Tottenham Hotspur": "Tottenham.png",
+  "Coventry City": "Coventry.png",
+  "Ipswich Town": "Ipswich.png",
+  "Hull City": "Hull.png",
+};
+
+
+const TEAMS = [
+  {name:"Arsenal", code:"ARS", c1:"#EF0107", c2:"#0b0d12"},
+  {name:"Aston Villa", code:"AVL", c1:"#670E36", c2:"#95BFE5"},
+  {name:"Bournemouth", code:"BOU", c1:"#DA291C", c2:"#0b0d12"},
+  {name:"Brentford", code:"BRE", c1:"#E30613", c2:"#f4f4f7"},
+  {name:"Brighton & Hove Albion", code:"BHA", c1:"#0057B8", c2:"#f4f4f7"},
+  {name:"Chelsea", code:"CHE", c1:"#034694", c2:"#f4f4f7"},
+  {name:"Crystal Palace", code:"CRY", c1:"#1B458F", c2:"#C4122E"},
+  {name:"Everton", code:"EVE", c1:"#003399", c2:"#f4f4f7"},
+  {name:"Fulham", code:"FUL", c1:"#000000", c2:"#f4f4f7"},
+  {name:"Leeds United", code:"LEE", c1:"#FFCD00", c2:"#0b0d12"},
+  {name:"Liverpool", code:"LIV", c1:"#C8102E", c2:"#f4f4f7"},
+  {name:"Manchester City", code:"MCI", c1:"#6CABDD", c2:"#0b0d12"},
+  {name:"Manchester United", code:"MUN", c1:"#DA291C", c2:"#FBE122"},
+  {name:"Newcastle United", code:"NEW", c1:"#241F20", c2:"#f4f4f7"},
+  {name:"Nottingham Forest", code:"NFO", c1:"#DD0000", c2:"#f4f4f7"},
+  {name:"Sunderland", code:"SUN", c1:"#EB172B", c2:"#f4f4f7"},
+  {name:"Tottenham Hotspur", code:"TOT", c1:"#132257", c2:"#f4f4f7"},
+  {name:"Coventry City", code:"COV", c1:"#78D0F2", c2:"#0b0d12"},
+  {name:"Ipswich Town", code:"IPS", c1:"#0044A9", c2:"#f4f4f7"},
+  {name:"Hull City", code:"HUL", c1:"#F18A01", c2:"#0b0d12"},
+];
+
+const PLAYERS = {
+  "Arsenal": ["David Raya","Kepa Arrizabalaga","Illan Meslier","Jurrien Timber","Ben White","William Saliba","Cristhian Mosquera","Gabriel Magalhaes","Piero Hincapie","Riccardo Calafiori","Marli Salmon","Declan Rice","Bruno Guimaraes","Martin Zubimendi","Myles Lewis-Skelly","Martin Odegaard","Eberechi Eze","Ethan Nwaneri","Fabio Vieira","Max Dowman","Kai Havertz","Viktor Gyokeres","Bukayo Saka","Noni Madueke","Christos Tzolis","Gabriel Martinelli","Mikel Merino","Gabriel Jesus","Reiss Nelson"],
+  "Aston Villa": ["Emiliano Martinez","Zion Suzuki","Marco Bizot","Matty Cash","Victor Lindelof","Ezri Konsa","Tyrone Mings","Pau Torres","Ian Maatsen","Kosta Nedeljkovic","Modou Keba Cisse","Joao Gomes","John McGinn","Boubacar Kamara","Amadou Onana","Johan Manzambi","Emi Buendia","Ross Barkley","Lamare Bogarde","Jamaldeen Jimoh-Aloba","Bradley Burrowes","George Hemmings","Ollie Watkins","Tammy Abraham","Alejandro Garnacho","Brian Madjo","Leon Bailey","Alysson"],
+  "Bournemouth": ["Djordje Petrovic","Fraser Forster","Will Dennis","Adam Smith","Juanlu Sanchez","Julian Araujo","James Hill","Antonio Silva","Adrien Truffert","Julio Soler","Bafode Diakite","Veljko Milosavljevic","Lewis Cook","Alex Toth","Alex Scott","Tyler Adams","Marcus Tavernier","David Brooks","Ryan Christie","Justin Kluivert","Evanilson","Junior Kroupi","Ben Gannon-Doak","Daniel Jebbison","Rayan","Alvaro Rodriguez","Amine Adli"],
+  "Brentford": ["Caoimhin Kelleher","Hakon Valdimarsson","Ellery Balcombe","Sepp van den Berg","Kristoffer Ajer","Nathan Collins","Michael Kayode","Ethan Pinnock","Rico Henry","Aaron Hickey","Jannick Schuster","Jayden Meghoma","Kim Ji-Soo","Benjamin Arthur","Mamadou Sangare","Yehor Yarmoliuk","Mikkel Damsgaard","Mathias Jensen","Keane Lewis-Potter","Vitaly Janelt","Josh Dasilva","Fabio Carvalho","Antoni Milambo","Yunes Emire Konak","Igor Thiago","Kevin Schade","Dango Ouattara","Callum Wilson","Jaidon Anthony","Kaye Furo","Gustavo Nunes"],
+  "Brighton & Hove Albion": ["Bart Verbruggen","Jason Steele","Tom McGill","Pascal Struijk","Ferdi Kadioglu","Maxim De Cuyper","Luka Vuskovic","Lewis Dunk","Michael Svoboda","Olivier Boscagli","Mats Wieffer","Costinha","Igor Julio","Eiran Cashin","Pascal Gross","Yasin Ayari","Carlos Baleba","Jack Hinshelwood","Diego Gomez","Matt O'Riley","Malick Yalcouye","Georginio Rutter","Yankuba Minteh","Kaoru Mitoma","Charalampos Kostoulas","Zadock Yohanna","Evan Ferguson","Stefanos Tzimas","Ibrahim Osman"],
+  "Chelsea": ["Robert Sanchez","Teddy Sharman-Lowe","Mike Penders","Levi Colwill","Reece James","Maxence Lacroix","Marco Palestra","Malo Gusto","Wesley Fofana","Josh Acheampong","Tosin Adarabioyo","Jorell Hato","Benoit Badiashile","Mamadou Sarr","Pep Chavarria","Moises Caicedo","Enzo Fernandez","Cole Palmer","Morgan Rogers","Jordan Henderson","Romeo Lavia","Valentin Barco","Dario Essugo","Joao Pedro","Danny Welbeck","Liam Delap","Nicolas Jackson","Estevao","Pedro Neto","Geovany Quenda","Jamie Gittens","Marc Guiu","Mykhailo Mudryk","Emmanuel Emegha"],
+  "Crystal Palace": ["Dean Henderson","Walter Benitez","Remi Matthews","Chris Richards","Oscar Mingueza","Daniel Munoz","Tyrick Mitchell","Jaydee Canvot","Chadi Riad","Takehiro Tomiyasu","Borna Sosa","Anan Khalaili","Daichi Kamada","Will Hughes","Adam Wharton","Yeremy Pino","Justin Devenny","Jefferson Lerma","Matheus Franca","Cheick Doucoure","David Ozoh","Jean-Philippe Mateta","Jorgen Strand Larsen","Ismaila Sarr","Dwight McNeil","Eddie Nketiah","Romain Esse","Jesurun Rak-Sakyi","Evann Guessand"],
+  "Everton": ["Jordan Pickford","Mark Travers","James Tarkowski","Jarrad Branthwaite","Michael Keane","Jake O'Brien","Vitalii Mykolenko","Nathan Patterson","Adam Aznou","James Garner","Christian Norgaard","Kiernan Dewsbury-Hall","Hayden Hackney","Tim Iroegbunam","Merlin Rohl","Tyler Dibling","Charly Alcaraz","Harrison Armstrong","Beto","Thierno Barry","Iliman Ndiaye","Brennan Johnson","Tyrique George"],
+  "Fulham": ["Bernd Leno","Benjamin Lacomte","Joachim Andersen","Calvin Bassey","Kenny Tete","Jorge Cuenca","Antonee Robinson","Timothy Castagne","Sander Berge","Alex Iwobi","Shea Charles","Josh King","Emile Smith Rowe","Ryan Sessegnon","Tom Cairney","Harrison Reed","Luke Harris","Cesar Palacios","Gonzalo Garcia","Rodrigo Muniz","Kevin","Oscar Bobb","Jonah Kusi-Asare"],
+  "Leeds United": ["James Trafford","Lucas Perri","Alex Cairns","Joe Rodon","Tarik Muharemovic","Jaka Bijol","Gabriel Gudmundsson","James Justin","Sebastian Bornauw","Ethan Ampadu","Harry Wilson","Anton Stach","Brendon Aaronson","Ao Tanaka","Sean Longstaff","Ilia Gruev","Dominic Calvert-Lewin","Noah Okafor","Daniel James","Lukas Nmecha","Joel Piroe","Wilfred Gnonto","Mateo Joseph","Largie Ramazani"],
+  "Liverpool": ["Alisson","Giorgi Mamardashvili","Freddie Woodman","Virgil van Dijk","Ronald Araujo","Jeremy Jacquet","Milos Kerkez","Jeremie Frimpong","Joe Gomez","Giovanni Leoni","Conor Bradley","Konstantinos Tsimikas","Calvin Ramsay","Ryan Gravenberch","Dominik Szoboszlai","Florian Wirtz","Alexis Mac Allister","Curtis Jones","Harvey Elliott","Wataru Endo","Stefan Bajcetic","Trey Nyoni","James McConnell","Alexander Isak","Hugo Ekitike","Cody Gakpo","Victor Munoz","Rio Ngumoha","Federico Chiesa"],
+  "Manchester City": ["Gianluigi Donnarumma","Geronimo Rulli","Marcus Bettinelli","Ruben Dias","Marc Guehi","Josko Gvardiol","Matheus Nunes","Nico O'Reilly","Abdukodir Khusanov","Rayan Ait-Nouri","Rico Lewis","Vitor Reis","Elliot Anderson","Rayan Cherki","Phil Foden","Tijjani Reijnders","Mateo Kovacic","Nico Gonzalez","Jack Grealish","Claudio Echeverri","Erling Haaland","Omar Marmoush","Antoine Semenyo","Jeremy Doku","Savinho","Jeremy Monga"],
+  "Manchester United": ["Senne Lammens","Karl Darlow","Tom Heaton","Lisandro Martinez","Harry Maguire","Matthijs de Ligt","Leny Yoro","Diogo Dalot","Luke Shaw","Patrick Dorgu","Noussair Mazraoui","Ayden Heaven","Harry Amass","Bruno Fernandes","Youri Tielemans","Kobbie Mainoo","Mason Mount","Andrey Santos","Manuel Ugarte","Jack Fletcher","Toby Collyer","Benjamin Sesko","Bryan Mbeumo","Matheus Cunha","Amad","Marcus Rashford","Joshua Zirkzee","Shea Lacey"],
+  "Newcastle United": ["Lukas Hornicek","Nick Pope","Ewan Jaouen","Dan Burn","Malick Thiaw","Tino Livramento","Lewis Hall","Sven Botman","Fabian Schar","Aladji Bamba","Joelinton","Jacob Ramsey","Lewis Miley","Sean Steur","Jacob Murphy","Joe Willock","Yoane Wissa","Will Osula","Nick Woltemade","Harvey Barnes","Bazoumana Toure","Anthony Elanga"],
+  "Nottingham Forest": ["Matz Sels","John Victor","Murillo","Nikola Milenkovic","Ousmane Diomande","Neco Williams","Ola Aina","Morato","Nicolo Savona","Jair Cunha","Eric da Silva Moreira","Zach Abbott","Tyler Bindon","Luca Netz","Omar Richards","Ibrahim Sangare","Morgan Gibbs-White","Xaver Schlager","Nicolas Dominguez","Ryan Yates","James McAtee","Igor Jesus","Chris Wood","Taiwo Awoniyi","Dan Ndoye","Callum Hudson-Odoi","Omari Hutchinson","Arnaud Kalimuendo","Dilane Bakwa"],
+  "Sunderland": ["Robin Roefs","Simon Moore","Melker Ellborg","Dan Ballard","Nordi Mukiele","Omar Alderete","Reinildo","Trai Hume","Thomas Meunier","Jenson Seelt","Aji Alese","Granit Xhaka","Noah Sadiki","Enzo Le Fee","Chemsdine Talbi","Habib Diarra","Simon Adingra","Chris Rigg","Alan Browne","Luke O'Nien","Abdoullah Ba","Brian Brobbey","Wilson Isidor","Nilson Angulo","Romaine Mundle","Luis Semedo","Jocelin Ta Bi"],
+  "Tottenham Hotspur": ["Antonin Kinsky","Guglielmo Vicario","Martin Dubravka","Brandon Austin","Micky van de Ven","Marcos Senesi","Jan Paul van Hecke","Pedro Porro","Djed Spence","Andy Robertson","Destiny Udogie","Kevin Danso","Ben Davies","Kota Takai","Souza","Sandro Tonali","Mateus Fernandes","Conor Gallagher","James Maddison","Xavi Simons","Dejan Kulusevski","Rodrigo Bentancur","Lucas Bergvall","Pape Sarr","Archie Gray","Dominic Solanke","Richarlison","Mohammed Kudus","Mathys Tel","Wilson Odobert","Dane Scarlett","Luca Williams-Barnett"],
+  "Coventry City": ["Carl Rushworth","Ben Wilson","Oliver Dovin","Bobby Thomas","Liam Kitching","Aurele Amenda","Joel Latibeaudiere","Milan van Ewijk","Jay Dasilva","Jake Bidwell","Kaine Kesler-Hayden","Luke Woolfenden","Miguel Angel Brau","Matt Grimes","Jack Rudoni","Tatsuhiro Sakamoto","Caleb Yirenkyi","Frank Onyeka","Josh Eccles","Victor Torp","Gustavo Hamer","Haji Wright","Brandon Thomas-Asante","Ellis Simms","Ephron Mason-Clark","Loum Tchaouna"],
+  "Ipswich Town": ["Kjell Scherpen","Alex Palmer","Kayne van Oevelen","Christian Walton","Dara O'Shea","Jacob Greaves","Issa Diop","Cedric Kipre","Leif Davis","Darnell Furlong","Ben Johnson","Sasa Lukic","Azor Matusiwa","Jack Taylor","Florentino Luis","Marcelino Nunez","Cameron Humphreys","Emersonn","Sindre Walle Egeli","Daezen Maeda","George Hirst","Jack Clarke","Jaden Philogene","Abdul Fatawu","Kasey McAteer","Chuba Akpom","Anis Mehmeti","Ali Al-Hamadi","Chiedozie Ogbene"],
+  "Hull City": ["Konstantinos Tzolakis","Jack Butland","Dillon Phillips","Nobel Mendy","Lucas Herrington","Charlie Hughes","Semi Ajayi","Lewie Coyle","Ryan Giles","John Egan","Elliot Stroud","Matt Targett","Cody Drameh","Paddy McNair","Matty Jacob","Regan Slater","Jens Hjert-Dahl","Matt Crooks","Hidemasa Morita","Kieran Dowell","Oscar Zambrano","Elliot Matazo","Darko Gyabi","Abdulkadir Omur","Lucas Gourna-Douath","Oli McBurnie","Mohammed Belloumi","Liam Millar","Joe Gelhardt","David Akintola","Enis Destan"]
+};
+
+const GOALKEEPERS = {
+  "Arsenal": "David Raya", "Aston Villa": "Emiliano Martínez", "Bournemouth": "Đorđe Petrović",
+  "Brentford": "Caoimhín Kelleher", "Brighton & Hove Albion": "Bart Verbruggen", "Chelsea": "Robert Sánchez",
+  "Crystal Palace": "Dean Henderson", "Everton": "Jordan Pickford", "Fulham": "Bernd Leno",
+  "Leeds United": "Lucas Perri", "Liverpool": "Alisson", "Manchester City": "Gianluigi Donnarumma",
+  "Manchester United": "Senne Lammens", "Newcastle United": "Nick Pope", "Nottingham Forest": "Matz Sels",
+  "Sunderland": "Robin Roefs", "Tottenham Hotspur": "Antonin Kinský", "Coventry City": "Carl Rushworth",
+  "Ipswich Town": "Christian Walton", "Hull City": "Dillon Phillips","Aston Villa":"Zion Suzuki",
+};
+
+const MANAGERS = {
+  "Arsenal": "Mikel Arteta", "Aston Villa": "Unai Emery", "Bournemouth": "Marco Rose",
+  "Brentford": "Keith Andrews", "Brighton & Hove Albion": "Fabian Hürzeler", "Chelsea": "Xabi Alonso",
+  "Crystal Palace": "Pierre Sage", "Everton": "David Moyes", "Fulham": "Álvaro Arbeloa",
+  "Leeds United": "Daniel Farke", "Liverpool": "Andoni Iraola", "Manchester City": "Enzo Maresca",
+  "Manchester United": "Michael Carrick", "Newcastle United": "Matthias Jaissle", "Nottingham Forest": "Oliver Glasner",
+  "Sunderland": "Régis Le Bris", "Tottenham Hotspur": "Roberto De Zerbi", "Coventry City": "Frank Lampard",
+  "Ipswich Town": "Gary O'Neil", "Hull City": "Sergej Jakirović",
+};
+
+const STORAGE_KEY = 'premier-league-2026-27-prediction';
+let order = TEAMS.map((_,i)=>i);
+
+const topKeeperSel = document.getElementById('topKeeper');
+const managerOfSeasonSel = document.getElementById('managerOfSeason');
+const surpriseClubSel = document.getElementById('surpriseClub');
+
+function fillClubSelect(sel){
+  sel.innerHTML = '<option value="">— wybierz —</option>' +
+    TEAMS.map(t=>`<option value="${t.name}">${t.name}</option>`).join('');
+}
+function fillFlatSelect(sel, dataObj){
+  sel.innerHTML = '<option value="">— wybierz —</option>' +
+    TEAMS.map(t=>{
+      const val = dataObj[t.name];
+      if(!val) return '';
+      return `<option value="${val} (${t.name})">${val} — ${t.name}</option>`;
+    }).join('');
+}
+fillClubSelect(surpriseClubSel);
+fillFlatSelect(topKeeperSel, GOALKEEPERS);
+fillFlatSelect(managerOfSeasonSel, MANAGERS);
+
+/* ---------- player search comboboxes ---------- */
+function normalizeText(s){
+  return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+}
+const PLAYERS_FLAT = TEAMS.flatMap(t=>(PLAYERS[t.name]||[]).map(p=>({
+  name:p, club:t.name, value:`${p} (${t.name})`,
+  searchName: normalizeText(p), searchClub: normalizeText(t.name)
+})));
+
+const pickState = { topScorer:'', topAssist:'', playerOfSeason:'', youngPlayerOfSeason:'', surprisePlayer:'' };
+
+function setupCombo(field){
+  const root = document.querySelector(`.combo[data-field="${field}"]`);
+  const input = root.querySelector('.combo-input');
+  const results = root.querySelector('.combo-results');
+  let activeIndex = -1;
+
+  function matchesFor(query){
+    const q = normalizeText(query.trim());
+    if(!q) return null; // brak zapytania — pokaż podpowiedź zamiast pierwszych z brzegu
+    return PLAYERS_FLAT.filter(p =>
+      p.searchName.includes(q) || p.searchClub.includes(q)
+    ).slice(0, 8);
+  }
+  function renderResults(query){
+    const matches = matchesFor(query);
+    if(matches === null){
+      results.innerHTML = '<div class="combo-empty">Zacznij pisać nazwisko zawodnika lub nazwę klubu…</div>';
+    }else{
+      results.innerHTML = matches.length
+        ? matches.map((p,i)=>`<div class="combo-result" data-value="${p.value}" data-i="${i}"><span class="pname">${p.name}</span><span class="pclub">${p.club}</span></div>`).join('')
+        : '<div class="combo-empty">Brak wyników</div>';
+    }
+    activeIndex = -1;
+  }
+  function updateActive(){
+    [...results.querySelectorAll('.combo-result')].forEach((el,i)=>{
+      el.classList.toggle('active', i===activeIndex);
+      if(i===activeIndex) el.scrollIntoView({block:'nearest'});
+    });
+  }
+  function choose(value){
+    pickState[field] = value;
+    input.value = value;
+    results.classList.remove('open');
+  }
+
+  input.addEventListener('focus', ()=>{ renderResults(input.value === pickState[field] ? '' : input.value); results.classList.add('open'); });
+  input.addEventListener('input', ()=>{ renderResults(input.value); results.classList.add('open'); });
+  input.addEventListener('blur', ()=>{ setTimeout(()=>results.classList.remove('open'), 150); });
+  results.addEventListener('mousedown', (e)=>{
+    const item = e.target.closest('.combo-result');
+    if(!item) return;
+    choose(item.dataset.value);
+  });
+  input.addEventListener('keydown', (e)=>{
+    const items = [...results.querySelectorAll('.combo-result')];
+    if(e.key==='ArrowDown'){ e.preventDefault(); activeIndex = Math.min(activeIndex+1, items.length-1); updateActive(); }
+    else if(e.key==='ArrowUp'){ e.preventDefault(); activeIndex = Math.max(activeIndex-1, 0); updateActive(); }
+    else if(e.key==='Enter'){ e.preventDefault(); if(activeIndex>=0 && items[activeIndex]) choose(items[activeIndex].dataset.value); }
+    else if(e.key==='Escape'){ results.classList.remove('open'); input.blur(); }
+  });
+
+  return { setValue(value){ pickState[field] = value || ''; input.value = value || ''; } };
+}
+
+const combos = {
+  topScorer: setupCombo('topScorer'),
+  topAssist: setupCombo('topAssist'),
+  playerOfSeason: setupCombo('playerOfSeason'),
+  youngPlayerOfSeason: setupCombo('youngPlayerOfSeason'),
+  surprisePlayer: setupCombo('surprisePlayer'),
+};
+
+
+function zoneFor(pos){
+  if(pos===1) return {key:'champion', varName:'--gold', label:'Mistrz'};
+  if(pos>=2 && pos<=4) return {key:'ucl', varName:'--blue', label:'Liga Mistrzów'};
+  if(pos===5) return {key:'el', varName:'--orange', label:'Liga Europy'};
+  if(pos===6) return {key:'ecl', varName:'--green', label:'Liga Konferencji'};
+  if(pos>=18) return {key:'relegation', varName:'--red', label:'Spadek'};
+  return {key:'mid', varName:null, label:''};
+}
+
+function crestHTML(team, uid){
+  const src = CLUB_LOGOS[team.name];
+  if(src){
+    return `<img class="crest-img" data-team="${team.name}" data-uid="${uid}" src="${src}" alt="${team.name}" style="width:100%;height:100%;object-fit:contain;display:block;">`;
+  }
+  return crestSVGShape(team, uid) + `<div class="crest-code">${team.code}</div>`;
+}
+
+// Gdy zdjęcie herbu nie wczyta się poprawnie (zły link, brak pliku), wracamy do rysowanej tarczy.
+// Błędy ładowania obrazków nie "bąbelkują", więc nasłuchujemy w fazie capture.
+document.addEventListener('error', (e)=>{
+  const img = e.target;
+  if(img && img.classList && img.classList.contains('crest-img')){
+    const team = TEAMS.find(t=>t.name===img.dataset.team);
+    const wrapper = img.closest('.crest');
+    if(team && wrapper){
+      wrapper.innerHTML = crestSVGShape(team, img.dataset.uid) + `<div class="crest-code">${team.code}</div>`;
+    }
+  }
+}, true);
+
+function crestSVGShape(team, uid){
+  return `<svg viewBox="0 0 36 40" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="g${uid}" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="${team.c1}"/>
+        <stop offset="100%" stop-color="${team.c2}"/>
+      </linearGradient>
+    </defs>
+    <path d="M18 0 L34 5 L34 20 C34 30 27 37 18 40 C9 37 2 30 2 20 L2 5 Z" fill="url(#g${uid})" stroke="rgba(0,0,0,.25)" stroke-width="1"/>
+    <path d="M18 0 L34 5 L34 20 C34 30 27 37 18 40 Z" fill="#000" opacity="0.08"/>
+  </svg>`;
+}
+
+const listEl = document.getElementById('list');
+let dragSrcIndex = null;
+
+function render(){
+  listEl.innerHTML = '';
+  order.forEach((teamIdx, pos)=>{
+    const team = TEAMS[teamIdx];
+    const zone = zoneFor(pos+1);
+    const li = document.createElement('li');
+    li.className = 'row';
+    li.draggable = true;
+    li.dataset.pos = pos;
+    li.dataset.zone = zone.key;
+    li.style.setProperty('--zone-color', zone.varName ? `var(${zone.varName})` : 'transparent');
+    li.innerHTML = `
+      <div class="rank">${pos+1}</div>
+      <div class="team">
+        <div class="crest">${crestHTML(team, teamIdx)}</div>
+        <div class="team-name">${team.name}</div>
+        <div class="zone-tag">${zone.label}</div>
+      </div>
+      <div class="controls">
+        <button data-dir="up" title="W górę">↑</button>
+        <button data-dir="down" title="W dół">↓</button>
+      </div>
+    `;
+    listEl.appendChild(li);
+  });
+  updateAuto();
+}
+
+function updateAuto(){
+  document.getElementById('autoChampion').textContent = TEAMS[order[0]].name;
+  document.getElementById('autoRelegation').textContent = order.slice(17).map(i=>TEAMS[i].name).join(', ');
+}
+
+function move(pos, dir){
+  const target = dir==='up' ? pos-1 : pos+1;
+  if(target<0 || target>=order.length) return;
+  [order[pos], order[target]] = [order[target], order[pos]];
+  render();
+  setStatus('');
+}
+
+listEl.addEventListener('click', (e)=>{
+  const btn = e.target.closest('button[data-dir]');
+  if(!btn) return;
+  const row = e.target.closest('.row');
+  move(parseInt(row.dataset.pos), btn.dataset.dir);
+});
+listEl.addEventListener('dragstart', (e)=>{
+  const row = e.target.closest('.row');
+  dragSrcIndex = parseInt(row.dataset.pos);
+  row.classList.add('dragging');
+  e.dataTransfer.effectAllowed = 'move';
+});
+listEl.addEventListener('dragend', (e)=>{
+  const row = e.target.closest('.row');
+  if(row) row.classList.remove('dragging');
+  document.querySelectorAll('.row.drag-over').forEach(r=>r.classList.remove('drag-over'));
+});
+listEl.addEventListener('dragover', (e)=>{
+  e.preventDefault();
+  const row = e.target.closest('.row');
+  if(!row) return;
+  document.querySelectorAll('.row.drag-over').forEach(r=>r.classList.remove('drag-over'));
+  row.classList.add('drag-over');
+});
+listEl.addEventListener('drop', (e)=>{
+  e.preventDefault();
+  const row = e.target.closest('.row');
+  if(!row || dragSrcIndex===null) return;
+  const targetPos = parseInt(row.dataset.pos);
+  const [moved] = order.splice(dragSrcIndex,1);
+  order.splice(targetPos,0,moved);
+  dragSrcIndex = null;
+  render();
+  setStatus('');
+});
+
+document.getElementById('shuffleBtn').addEventListener('click', ()=>{
+  for(let i=order.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [order[i],order[j]] = [order[j],order[i]];
+  }
+  render();
+  setStatus('Wylosowano nową kolejność.');
+});
+
+document.getElementById('resetBtn').addEventListener('click', ()=>{
+  order = TEAMS.map((_,i)=>i);
+  combos.topScorer.setValue('');
+  combos.topAssist.setValue('');
+  topKeeperSel.value = '';
+  combos.playerOfSeason.setValue('');
+  combos.youngPlayerOfSeason.setValue('');
+  managerOfSeasonSel.value = '';
+  surpriseClubSel.value = '';
+  combos.surprisePlayer.setValue('');
+  render();
+  setStatus('Wyczyszczono predykcję.');
+});
+
+document.getElementById('saveBtn').addEventListener('click', async ()=>{
+  const data = {
+    order,
+    topScorer: pickState.topScorer,
+    topAssist: pickState.topAssist,
+    topKeeper: topKeeperSel.value,
+    playerOfSeason: pickState.playerOfSeason,
+    youngPlayerOfSeason: pickState.youngPlayerOfSeason,
+    managerOfSeason: managerOfSeasonSel.value,
+    surpriseClub: surpriseClubSel.value,
+    surprisePlayer: pickState.surprisePlayer,
+    savedAt: new Date().toISOString()
+  };
+  try{
+    if(window.storage){
+      await window.storage.set(STORAGE_KEY, JSON.stringify(data));
+    }
+    setStatus('Zapisano predykcję ✓');
+  }catch(err){
+    setStatus('Nie udało się zapisać predykcji.');
+    console.error(err);
+  }
+});
+
+async function loadSaved(){
+  try{
+    if(!window.storage) return;
+    const res = await window.storage.get(STORAGE_KEY);
+    if(res && res.value){
+      const data = JSON.parse(res.value);
+      if(Array.isArray(data.order) && data.order.length===TEAMS.length){
+        order = data.order;
+      }
+      combos.topScorer.setValue(data.topScorer || '');
+      combos.topAssist.setValue(data.topAssist || '');
+      topKeeperSel.value = data.topKeeper || '';
+      combos.playerOfSeason.setValue(data.playerOfSeason || '');
+      combos.youngPlayerOfSeason.setValue(data.youngPlayerOfSeason || '');
+      managerOfSeasonSel.value = data.managerOfSeason || '';
+      surpriseClubSel.value = data.surpriseClub || '';
+      combos.surprisePlayer.setValue(data.surprisePlayer || '');
+      render();
+      setStatus('Wczytano zapisaną predykcję.');
+    }
+  }catch(err){
+    // brak zapisanych danych — to normalne przy pierwszym uruchomieniu
+  }
+}
+
+/* ---------- countdown ---------- */
+const kickoff = new Date('2026-08-22T12:30:00+01:00');
+function tickCountdown(){
+  const now = new Date();
+  let diff = kickoff - now;
+  if(diff < 0) diff = 0;
+  const d = Math.floor(diff/86400000);
+  const h = Math.floor((diff%86400000)/3600000);
+  const m = Math.floor((diff%3600000)/60000);
+  const s = Math.floor((diff%60000)/1000);
+  document.getElementById('cdDays').textContent = String(d).padStart(2,'0');
+  document.getElementById('cdHours').textContent = String(h).padStart(2,'0');
+  document.getElementById('cdMins').textContent = String(m).padStart(2,'0');
+  document.getElementById('cdSecs').textContent = String(s).padStart(2,'0');
+}
+tickCountdown();
+setInterval(tickCountdown, 1000);
+
+/* ---------- theme toggle ---------- */
+const themeBtn = document.getElementById('themeToggle');
+themeBtn.addEventListener('click', ()=>{
+  document.body.classList.toggle('theme-light');
+  themeBtn.textContent = document.body.classList.contains('theme-light') ? '☀️' : '🌙';
+});
+
+/* ---------- export as image (own canvas renderer, mirrors the two-column layout) ---------- */
+const ZONE_HEX = { champion:'#e7b750', ucl:'#4f8ef2', el:'#ff8a3d', ecl:'#3ecf8e', relegation:'#e2596a', mid:null };
+
+function drawCrestCanvas(ctx, team, x, y, w, h){
+  const grad = ctx.createLinearGradient(x, y, x+w, y+h);
+  grad.addColorStop(0, team.c1);
+  grad.addColorStop(1, team.c2);
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.beginPath();
+  ctx.moveTo(w/2, 0);
+  ctx.lineTo(w, h*0.14);
+  ctx.lineTo(w, h*0.5);
+  ctx.bezierCurveTo(w, h*0.78, w*0.75, h*0.95, w/2, h);
+  ctx.bezierCurveTo(w*0.25, h*0.95, 0, h*0.78, 0, h*0.5);
+  ctx.lineTo(0, h*0.14);
+  ctx.closePath();
+  ctx.fillStyle = grad;
+  ctx.fill();
+  ctx.fillStyle = 'rgba(0,0,0,0.55)';
+  ctx.font = `800 ${Math.round(h*0.32)}px 'Barlow Condensed', sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(team.code, w/2, h*0.56);
+  ctx.restore();
+}
+
+async function ensureFontsLoaded(){
+  const specs = [
+    '800 54px "Barlow Condensed"','700 24px "Barlow Condensed"','700 17px "Barlow Condensed"',
+    '700 15px "Barlow Condensed"','700 12.5px "Barlow Condensed"','700 11px "Barlow Condensed"',
+    '700 20px "Archivo"','600 16px "Archivo"','700 15px "Archivo"','600 13px "Archivo"'
+  ];
+  try{ await Promise.all(specs.map(s=>document.fonts.load(s))); await document.fonts.ready; }catch(e){}
+}
+
+async function preloadLogos(){
+  const cache = {};
+  const entries = TEAMS.filter(t=>CLUB_LOGOS[t.name]);
+  await Promise.all(entries.map(t=>new Promise(resolve=>{
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = ()=>{ cache[t.name] = img; resolve(); };
+    img.onerror = ()=>resolve();
+    img.src = CLUB_LOGOS[t.name];
+  })));
+  return cache;
+}
+
+function roundRect(ctx, x, y, w, h, r){
+  ctx.beginPath();
+  ctx.moveTo(x+r, y);
+  ctx.arcTo(x+w, y, x+w, y+h, r);
+  ctx.arcTo(x+w, y+h, x, y+h, r);
+  ctx.arcTo(x, y+h, x, y, r);
+  ctx.arcTo(x, y, x+w, y, r);
+  ctx.closePath();
+}
+function truncateToWidth(ctx, text, maxWidth){
+  if(ctx.measureText(text).width <= maxWidth) return text;
+  let t = text;
+  while(t.length>1 && ctx.measureText(t+'…').width > maxWidth){ t = t.slice(0,-1); }
+  return t+'…';
+}
+
+function buildExportCanvas(logoCache){
+  const W = 1200, pad = 48, colGap = 30;
+  const leftW = 660;
+  const rightW = W - pad*2 - leftW - colGap;
+  const headerH = 190;
+
+  const rowH = 46, rowGap = 6;
+  const tableH = order.length * (rowH+rowGap);
+
+  const cardH = 62, cardGap = 8;
+  const sideCards = [
+    ['MISTRZ ANGLII', TEAMS[order[0]].name, '🏆'],
+    ['SPADKOWICZE', order.slice(17).map(i=>TEAMS[i].name).join(', '), '⬇️'],
+    ['KRÓL STRZELCÓW', pickState.topScorer || '—', '⚽'],
+    ['KRÓL ASYST', pickState.topAssist || '—', '🎯'],
+    ['ZŁOTA RĘKAWICA', topKeeperSel.value || '—', '🧤'],
+    ['PIŁKARZ SEZONU', pickState.playerOfSeason || '—', '👑'],
+    ['MŁODY PIŁKARZ SEZONU', pickState.youngPlayerOfSeason || '—', '🌱'],
+    ['TRENER SEZONU', managerOfSeasonSel.value || '—', '📋'],
+    ['NIESPODZIANKA — KLUB', surpriseClubSel.value || '—', '🐴'],
+    ['NIESPODZIANKA — PIŁKARZ', pickState.surprisePlayer || '—', '🌟'],
+  ];
+  const sideH = sideCards.length * (cardH+cardGap);
+
+  const contentH = Math.max(tableH, sideH);
+  const footerH = 60;
+  const H = headerH + contentH + 40 + footerH;
+
+  const scale = 2;
+  const canvas = document.createElement('canvas');
+  canvas.width = W*scale; canvas.height = H*scale;
+  const ctx = canvas.getContext('2d');
+  ctx.scale(scale, scale);
+
+  // background
+  ctx.fillStyle = '#0b0d12';
+  ctx.fillRect(0,0,W,H);
+  const glow = ctx.createRadialGradient(W*0.5, 20, 20, W*0.5, 20, 420);
+  glow.addColorStop(0, 'rgba(231,183,80,0.10)'); glow.addColorStop(1, 'rgba(231,183,80,0)');
+  ctx.fillStyle = glow; ctx.fillRect(0,0,W,320);
+  ctx.strokeStyle = 'rgba(238,240,244,0.10)';
+  ctx.lineWidth = 1.5;
+  roundRect(ctx, 1, 1, W-2, H-2, 18); ctx.stroke();
+
+  // header
+  ctx.fillStyle = '#e7b750';
+  ctx.font = '700 13px "Barlow Condensed", sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+  ctx.letterSpacing = '3px';
+  ctx.fillText('SEZON 2026 / 27', W/2, 48);
+  ctx.letterSpacing = '0px';
+  ctx.fillStyle = '#eef0f4';
+  ctx.font = '800 46px "Barlow Condensed", sans-serif';
+  ctx.fillText('MOJA TABELA — PREMIER LEAGUE', W/2, 96);
+  ctx.fillStyle = '#8d93a3';
+  ctx.font = '600 15px Archivo, sans-serif';
+  ctx.fillText('Przewidywana tabela końcowa · ' + new Date().toLocaleDateString('pl-PL'), W/2, 122);
+
+  const chips = [
+    ['Mistrz', '#e7b750'], ['Liga Mistrzów', '#4f8ef2'], ['Liga Europy', '#ff8a3d'],
+    ['Liga Konferencji', '#3ecf8e'], ['Spadek', '#e2596a']
+  ];
+  ctx.font = '700 12px "Barlow Condensed", sans-serif';
+  let totalChipsW = 0;
+  const chipWidths = chips.map(([label])=>{
+    const w = ctx.measureText(label.toUpperCase()).width + 30;
+    totalChipsW += w + 8;
+    return w;
+  });
+  let cx = (W - (totalChipsW-8))/2;
+  const chipY = 144;
+  chips.forEach(([label, color], i)=>{
+    const chipW = chipWidths[i];
+    ctx.fillStyle = 'rgba(238,240,244,0.06)';
+    roundRect(ctx, cx, chipY, chipW, 26, 13); ctx.fill();
+    ctx.fillStyle = color;
+    ctx.beginPath(); ctx.arc(cx+14, chipY+13, 4.5, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#c9cdd8';
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillText(label.toUpperCase(), cx+24, chipY+14);
+    cx += chipW + 8;
+  });
+
+  // left column: table
+  let ly = headerH;
+  const lx = pad;
+  order.forEach((teamIdx, pos)=>{
+    const team = TEAMS[teamIdx];
+    const zone = zoneFor(pos+1);
+    const hex = ZONE_HEX[zone.key];
+
+    ctx.fillStyle = 'rgba(238,240,244,0.045)';
+    roundRect(ctx, lx, ly, leftW, rowH, 9); ctx.fill();
+    ctx.strokeStyle = 'rgba(238,240,244,0.08)'; ctx.lineWidth = 1;
+    roundRect(ctx, lx, ly, leftW, rowH, 9); ctx.stroke();
+    if(hex){
+      ctx.fillStyle = hex;
+      roundRect(ctx, lx+6, ly+7, 3, rowH-14, 2); ctx.fill();
+    }
+
+    ctx.fillStyle = zone.key==='champion' ? '#e7b750' : '#9297a6';
+    ctx.font = '700 17px "Barlow Condensed", sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(String(pos+1), lx+30, ly+rowH/2);
+
+    const crestSize = 26;
+    if(logoCache && logoCache[team.name]){
+      ctx.drawImage(logoCache[team.name], lx+52, ly+(rowH-crestSize)/2, crestSize, crestSize*1.1);
+    }else{
+      drawCrestCanvas(ctx, team, lx+52, ly+(rowH-crestSize)/2, crestSize, crestSize*1.1);
+    }
+
+    ctx.fillStyle = '#eef0f4';
+    ctx.font = '700 16px Archivo, sans-serif';
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    const nameMaxW = zone.label ? leftW - 52 - crestSize - 16 - 130 - 20 : leftW - 52 - crestSize - 16 - 20;
+    ctx.fillText(truncateToWidth(ctx, team.name, nameMaxW), lx+52+crestSize+14, ly+rowH/2+1);
+
+    if(zone.label){
+      ctx.font = '700 11px "Barlow Condensed", sans-serif';
+      const lbl = zone.label.toUpperCase();
+      ctx.fillStyle = hex || '#8d93a3';
+      ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+      ctx.fillText(lbl, lx+leftW-14, ly+rowH/2+1);
+    }
+
+    ly += rowH + rowGap;
+  });
+
+  // right column: sidebar cards
+  let ry = headerH;
+  const rx = pad + leftW + colGap;
+  sideCards.forEach(([label, value, icon])=>{
+    ctx.fillStyle = 'rgba(238,240,244,0.045)';
+    roundRect(ctx, rx, ry, rightW, cardH, 12); ctx.fill();
+    ctx.strokeStyle = 'rgba(238,240,244,0.08)'; ctx.lineWidth = 1;
+    roundRect(ctx, rx, ry, rightW, cardH, 12); ctx.stroke();
+
+    ctx.fillStyle = 'rgba(231,183,80,0.14)';
+    roundRect(ctx, rx+12, ry+13, 36, 36, 9); ctx.fill();
+    ctx.font = '18px Archivo, sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(icon, rx+30, ry+32);
+
+    ctx.fillStyle = '#8d93a3';
+    ctx.font = '700 10.5px "Barlow Condensed", sans-serif';
+    ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    ctx.letterSpacing = '0.6px';
+    ctx.fillText(label, rx+60, ry+27);
+    ctx.letterSpacing = '0px';
+
+    ctx.fillStyle = '#eef0f4';
+    ctx.font = '700 15px Archivo, sans-serif';
+    ctx.fillText(truncateToWidth(ctx, value, rightW-72), rx+60, ry+45);
+
+    ry += cardH + cardGap;
+  });
+
+  // footer
+  const footerY = headerH + contentH + 30;
+  ctx.strokeStyle = 'rgba(238,240,244,0.12)';
+  ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(pad, footerY); ctx.lineTo(W-pad, footerY); ctx.stroke();
+  ctx.fillStyle = '#8d93a3';
+  ctx.font = '600 13px Archivo, sans-serif';
+  ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  ctx.fillText('Moje typy na Premier League 2026/27', pad, footerY+26);
+  ctx.fillStyle = '#e7b750';
+  ctx.font = '700 15px "Barlow Condensed", sans-serif';
+  ctx.textAlign = 'right';
+  ctx.fillText('#PL2627', W-pad, footerY+26);
+
+  return canvas;
+}
+
+document.getElementById('exportBtn').addEventListener('click', async ()=>{
+  setStatus('Generuję obrazek…');
+  try{
+    await ensureFontsLoaded();
+    const logoCache = await preloadLogos();
+    const canvas = buildExportCanvas(logoCache);
+    const link = document.createElement('a');
+    link.download = 'moja-tabela-premier-league-2026-27.png';
+    link.href = canvas.toDataURL('image/png');
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setStatus('Obrazek pobrany ✓');
+  }catch(err){
+    setStatus('Nie udało się wygenerować obrazka.');
+    console.error(err);
+  }
+});
+
+function setStatus(msg){
+  document.getElementById('status').textContent = msg;
+}
+
+render();
+loadSaved();
+</script>
+</body>
+</html>
